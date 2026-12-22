@@ -48,8 +48,8 @@ export const STOP_RETURN = -0.009;      // flatten + halt split at -0.9%
 export const TRAIL_ARM_RETURN = 0.0065; // trailing lock arms above +0.65%
 export const TRAIL_GIVEBACK = 0.0028;   // flatten if peak retraces 0.28%
 export const REBALANCE_BAND = 0.015;    // ignore target drift under 1.5% of equity
-export const SLICE_NOTIONAL = 1200;     // max notional per order (venue caps
-                                        // an order at 10% of last-minute volume)
+export const SLICE_NOTIONAL = 250;      // finer slices: gentler footprint
+                                        // under the venue per-order volume cap
 export const LIMIT_BUFFER = 0.0012;     // limit priced 12bp through last print
 export const COOLDOWN_MS = 2 * 60 * 60 * 1000; // per-asset exit cooldown
 
