@@ -1,0 +1,6 @@
+{
+  "name": "predicted-crypto-steady",
+  "private": true,
+  "type": "module",
+  "description": "Northstar Crypto Steady live bot for predicted.gg (Node 22, stdlib only)"
+}
