@@ -36,12 +36,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 // Base weights as fractions of equity. Sum = 0.85 maximum gross; the trend
 // factor below scales each line between 0 and its base weight.
 export const UNIVERSE = [
-  { symbol: 'BTC-USD', kraken: 'XBTUSD', base: 0.22 },
-  { symbol: 'ETH-USD', kraken: 'ETHUSD', base: 0.11 },
-  { symbol: 'SOL-USD', kraken: 'SOLUSD', base: 0.05 },
-  { symbol: 'LINK-USD', kraken: 'LINKUSD', base: 0.03 },
-  { symbol: 'PAXG-USD', kraken: 'PAXGUSD', base: 0.24 },
-  { symbol: 'EURC-USD', kraken: 'EURCUSD', base: 0.20 },
+  { symbol: 'BTC-USD', kraken: 'XBTUSD', base: 0.22, tick: 0.1 },
+  { symbol: 'ETH-USD', kraken: 'ETHUSD', base: 0.11, tick: 0.01 },
+  { symbol: 'SOL-USD', kraken: 'SOLUSD', base: 0.05, tick: 0.01 },
+  { symbol: 'LINK-USD', kraken: 'LINKUSD', base: 0.03, tick: 0.00001 },
+  { symbol: 'PAXG-USD', kraken: 'PAXGUSD', base: 0.24, tick: 0.01 },
+  { symbol: 'EURC-USD', kraken: 'EURCUSD', base: 0.20, tick: 0.00001 },
 ];
 
 export const STOP_RETURN = -0.009;      // flatten + halt split at -0.9%
@@ -146,16 +146,20 @@ async function nextSeq(ctx) {
 }
 
 async function placeOrder(ctx, seqRef, { symbol, side, notional, qty, referencePrice }) {
-  const limit = side === 'buy'
+  const asset = UNIVERSE.find((a) => a.symbol === symbol);
+  const tick = asset?.tick ?? 0.01;
+  const rawLimit = side === 'buy'
     ? referencePrice * (1 + LIMIT_BUFFER)
     : referencePrice * (1 - LIMIT_BUFFER);
+  // The venue refuses prices off its tick grid: round buys up, sells down.
+  const limit = (side === 'buy' ? Math.ceil(rawLimit / tick) : Math.floor(rawLimit / tick)) * tick;
   const body = {
     client_order_id: `mf1.${ctx.commit8}.${seqRef.value}`,
     symbol,
     asset_class: 'crypto',
     side,
     type: 'limit',
-    limit_price: limit.toPrecision(8),
+    limit_price: limit.toFixed(8).replace(/0+$/, '').replace(/\.$/, ''),
     time_in_force: 'gtc',
   };
   if (qty != null) body.qty = String(qty);
