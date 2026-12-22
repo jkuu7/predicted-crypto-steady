@@ -55,7 +55,7 @@ bot does not churn on noise.
 
 - Limit orders only, priced 12bp through the last Kraken hourly print
   (the venue serves no market data; Kraken is its crypto venue).
-- Orders sliced to at most $9,000 notional; entries alone clear the
+- Orders sliced to at most $1,200 notional (the venue caps an order at 10% of last-minute volume; slices halve automatically on a volume-cap refusal); entries alone clear the
   10-fill race minimum, every order tagged `mf1.<commit8>.<n>` with the
   counter derived from the venue's order list (restart-safe).
 - Whole-line exits sell the exact held quantity, since crypto sells may
