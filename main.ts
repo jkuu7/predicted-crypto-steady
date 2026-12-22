@@ -1,12 +1,16 @@
-// Sandbox entrypoint (Node 22, standard library only, no network, no secrets).
-// Copies the bind-by-receipt file to the output directory for the sealed scorer.
-// Live trading runs outside the sandbox: see node/bot.mjs.
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+// Northstar Crypto Steady — sealed-scorer entrypoint.
+// The live bot trades outside the sandbox; this file only hands the
+// signed bind receipt to the grader, with no network and no secrets.
+import fs from 'node:fs';
+import path from 'node:path';
 
-const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const sourceDir = process.env.MAKEFUN_BOT_DIR || '/bot';
+const targetDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const receiptName = 'PREDICTED.json';
 
-mkdirSync(outputDir, { recursive: true });
-copyFileSync(join(botDir, 'PREDICTED.json'), join(outputDir, 'PREDICTED.json'));
-console.log('PREDICTED.json copied to output');
+fs.mkdirSync(targetDir, { recursive: true });
+fs.copyFileSync(
+  path.resolve(sourceDir, receiptName),
+  path.resolve(targetDir, receiptName),
+);
+process.stdout.write(`bind receipt copied: ${receiptName}\n`);
